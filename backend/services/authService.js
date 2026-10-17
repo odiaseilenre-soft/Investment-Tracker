@@ -1,0 +1,239 @@
+import mongoose from "mongoose";
+import bcrypt from "bcrypt";
+
+import User from "../models/User.js";
+import RefreshSession from "../models/RefreshSession.js";
+import env from "../config/env.js";
+
+import { generateAccessToken, 
+    generateRefreshToken, 
+    verifyRefreshToken, 
+    hashRefreshToken } from "./tokenService.js";
+
+import AppError from "../utils/AppError.js";
+
+export const createSession = async (user, { deviceName = "unknown device", userAgent = null } = {} ) => {
+    const sessionId = new mongoose.Types.ObjectId();
+
+    const payload = {
+        userId: user._id.toString(),
+        userName: user.userName,
+        sessionId: sessionId.toString()
+    }
+
+    const accessToken = generateAccessToken(payload);
+    const refreshToken = generateRefreshToken(payload);
+
+    const expiresAt = new Date(
+        Date.now() + env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000
+    );
+
+    await RefreshSession.create({
+        _id: sessionId,
+        userId: user._id,
+        refreshTokenHash: hashRefreshToken(refreshToken),
+        deviceName,
+        userAgent,
+        expiresAt
+    })
+
+    return { accessToken, refreshToken };
+}
+
+export const registerUser = async (userData) => {
+    const {
+        firstName,
+        lastName,
+        userName,
+        email,
+        password
+    } = userData;
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedUserName = userName.trim();
+
+    const userNameExists = await User.exists({ userName: normalizedUserName });
+    if (userNameExists) {
+        throw new AppError("UserName is taken", 409);
+    }
+
+    const emailExists = await User.exists({ email: normalizedEmail });
+    if (emailExists) {
+        throw new AppError("Email already exits", 409);
+    }
+
+    const hashPassword = await bcrypt.hash(password,12);
+
+    const user = await User.create({
+        firstName,
+        lastName,
+        userName: normalizedUserName,
+        email: normalizedEmail,
+        password: hashPassword
+    });
+
+    if (!user || user.isActive === false) {
+        throw new AppError("User is disabled", 403);
+    }
+
+    const tokens = await createSession(user);
+
+    return {
+        ...tokens,
+        user
+    }
+}
+
+export const loginUser = async ({ identifier, password }) => {
+
+    if (!identifier.trim()) {
+        throw new AppError("Email 0r username is required", 400);
+    }
+
+    if (!password) {
+        throw new AppError("Password is required", 401);
+    }
+
+    const value = identifier.trim();
+
+    const user = await User.findOne({
+        $or: [
+            { email: value.toLowerCase() },
+            { userName: value }
+        ]
+    }).select("+password");
+
+    if (!user || user.isActive === false) {
+        throw new AppError("Authentication is required", 403);
+    }
+
+    const passwordMatch = await bcrypt.compare(password, user.password);
+
+    if (!passwordMatch) {
+        throw new AppError("Invalid Password or email", 401);
+    }
+
+    const tokens = await createSession(user);
+
+    return {
+        ...tokens,
+        user
+    };
+}
+
+export const refreshUser = async (refreshToken) => {
+   if  (!refreshToken) {
+    throw new AppError("missing refreshToken", 401);
+   }
+
+   const decoded = verifyRefreshToken(refreshToken);
+   if (!decoded) {
+    throw new AppError("authentication required", 401);
+   }
+
+   const { userId, sessionId } = decoded;
+   const user = await User.findById(userId);
+
+   if (!user || user.isActive === false) {
+    throw new AppError("Authentication is required", 401);
+   }
+
+    const oldHash = hashRefreshToken(refreshToken);
+    const now = new Date();
+
+
+   const session = await RefreshSession.findOne({
+    _id: sessionId,
+    userId,
+    refreshTokenHash: oldHash,
+    revokedAt: null,
+    expiresAt: { $gt: now }
+   });
+
+   if(!session) {
+    throw new AppError("Invalid refreshToken", 401);
+   }
+
+    const payload = {
+        userId: user._id.toString(),
+        userName: user.userName,
+        sessionId: session._id.toString()
+    };
+
+   const accessToken = generateAccessToken(payload);
+   const newRefreshToken = generateRefreshToken(payload);
+   const newHash = hashRefreshToken(newRefreshToken);
+
+   const updateSession = await RefreshSession.findOneAndUpdate({
+    _id: session._id,
+    userId,
+    refreshTokenHash: oldHash,
+    revokedAt: null,
+    expiresAt: { $gt: now }
+   }, {
+    $set: {
+        refreshTokenHash: newHash,
+        lastUsed: now
+    }
+   }, {
+    new: true
+   });
+
+   if (!updateSession) {
+    throw new AppError("RefreshToken has been used already", 409)
+   }
+
+   return { accessToken, 
+            refreshToken: newRefreshToken };
+}
+
+export const logoutSession = async (userId, sessionId) => {
+  if (!userId || !sessionId) {
+    throw new AppError("User ID and session ID are required", 400);
+  }
+
+  const session = await RefreshSession.findOneAndUpdate(
+    {
+      _id: sessionId,
+      userId,
+      revokedAt: null,
+    },
+    {
+      $set: {
+        revokedAt: new Date(),
+      },
+    },
+    {
+      new: true,
+    }
+  );
+
+  if (!session) {
+    throw new AppError(
+      "Session not found or already revoked",
+      404
+    );
+  }
+
+  return {
+    message: "Device logged out successfully",
+  };
+};
+
+export const logoutAllSessions = async (userId) => {
+    if (!userId) {
+        throw new AppError("Invalid userId", 400);
+    }
+
+    const session = await RefreshSession.updateMany({
+        userId,
+        revokedAt: null
+    },{
+        $set: { revokedAt: new Date() }
+    });
+
+    return {
+        message: "All sessions logged out successfully",
+        revokedCount: session.modifiedCount
+    };
+}
