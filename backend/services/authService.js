@@ -49,6 +49,10 @@ export const registerUser = async (userData) => {
         password
     } = userData;
 
+    if (!email || !userName) {
+        throw new AppError("Missing credentilas", 400);
+    }
+
     const normalizedEmail = email.trim().toLowerCase();
     const normalizedUserName = userName.trim();
 
@@ -62,6 +66,9 @@ export const registerUser = async (userData) => {
         throw new AppError("Email already exits", 409);
     }
 
+    if (!password) {
+        throw new AppError("Missing credentials", 400);
+    }
     const hashPassword = await bcrypt.hash(password,12);
 
     const user = await User.create({
@@ -86,12 +93,12 @@ export const registerUser = async (userData) => {
 
 export const loginUser = async ({ identifier, password }) => {
 
-    if (!identifier.trim()) {
-        throw new AppError("Email 0r username is required", 400);
+    if (!identifier || !identifier.trim()) {
+        throw new AppError("Email or username is required", 400);
     }
 
     if (!password) {
-        throw new AppError("Password is required", 401);
+        throw new AppError("Invalid Credentials", 401);
     }
 
     const value = identifier.trim();
@@ -104,7 +111,7 @@ export const loginUser = async ({ identifier, password }) => {
     }).select("+password");
 
     if (!user || user.isActive === false) {
-        throw new AppError("Authentication is required", 403);
+        throw new AppError("Invalid credentials", 401);
     }
 
     const passwordMatch = await bcrypt.compare(password, user.password);
@@ -173,7 +180,7 @@ export const refreshUser = async (refreshToken) => {
    }, {
     $set: {
         refreshTokenHash: newHash,
-        lastUsed: now
+        lastUsedAt: now
     }
    }, {
     new: true

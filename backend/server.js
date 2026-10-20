@@ -8,6 +8,7 @@ import cookieParser from 'cookie-parser';
 
 import connectDB from './config/db.js'
 import env from './config/env.js';
+import errorHandler from './middlewares/errorHandler.js';
 
 const app = express();
 const port = env.PORT;
@@ -39,13 +40,14 @@ app.get('/', (req, res) => {
     });
 });
 
+app.use(errorHandler);
+
 const startServer = async () => {
     try {
         await connectDB();
 
         app.listen(port, () => {
-            console.log(`Server runnning on port ${port}`
-        );
+            console.log(`Server runnning on port ${port}`);
     });
     } catch (error) {
         console.error('Fail to start MongoDB', error.message);

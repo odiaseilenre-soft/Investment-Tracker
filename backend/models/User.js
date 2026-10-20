@@ -17,6 +17,7 @@ const userSchema = new mongoose.Schema({
         type: String,
         required: true,
         unique: true,
+        lowercase: true,
         trim: true
     },
 
@@ -40,6 +41,26 @@ const userSchema = new mongoose.Schema({
 
 }, {
     timestamps: true,
+});
+
+userSchema.index({
+    firstName: "text",
+    lastName: "text",
+    userName: "text",
+    email: "text"
+});
+
+userSchema.virtual("fullName").get(function() {
+    return `${this.firstName} ${this.lastName}`
+});
+
+userSchema.set("toJSON", {
+    virtuals: true,
+    transform(doc, ret) {
+        delete ret.password;
+        delete ret.__v;
+        return ret;
+    }
 });
 
 export default mongoose.model("User", userSchema);

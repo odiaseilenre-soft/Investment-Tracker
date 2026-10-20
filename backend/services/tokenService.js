@@ -1,47 +1,53 @@
-import jwt from 'jsonwebtoken';
-import env from '../config/env.js'
+import jwt from "jsonwebtoken";
+import crypto from "crypto";
+
+import env from "../config/env.js";
 
 export const generateAccessToken = (payload) => {
-    return (
-        jwt.sign(
-            payload, env.ACCESS_TOKEN_SECRET,
-            { expiresIn: env.ACCESS_TOKEN_EXPIRES_IN }
-        )
+    return jwt.sign(
+        payload,
+        env.ACCESS_TOKEN_SECRET,
+        {
+            expiresIn: env.ACCESS_TOKEN_EXPIRES_IN
+        }
     );
-}
+};
 
 export const generateRefreshToken = (payload) => {
-    return (
-        jwt.sign(
-            payload,
-            env.REFRESH_TOKEN_SECRET,
-            { expiresIn: env.REFRESH_TOKEN_EXPIRES_IN }
-        )
+    return jwt.sign(
+        payload,
+        env.REFRESH_TOKEN_SECRET,
+        {
+            expiresIn: env.REFRESH_TOKEN_EXPIRES_IN
+        }
     );
-}
+};
 
 export const verifyAccessToken = (token) => {
-    return (
-        jwt.verify(
+    try {
+        return jwt.verify(
             token,
             env.ACCESS_TOKEN_SECRET
-        )
-    );
-}
+        );
+    } catch (error) {
+        return null;
+    }
+};
 
 export const verifyRefreshToken = (token) => {
-    return (
-        jwt.verify(
-            token, 
+    try {
+        return jwt.verify(
+            token,
             env.REFRESH_TOKEN_SECRET
-        )
-    );
-}
+        );
+    } catch (error) {
+        return null;
+    }
+};
 
 export const hashRefreshToken = (token) => {
-    return (
-        crypto.createHash('sha256')
+    return crypto
+        .createHash("sha256")
         .update(token)
-        .digest("hex")
-    );
-}
+        .digest("hex");
+};

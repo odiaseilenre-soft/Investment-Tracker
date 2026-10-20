@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-const refreshSessionSchema = mongoose.Schema({
+const refreshSessionSchema = new mongoose.Schema({
     userId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",
@@ -15,7 +15,7 @@ const refreshSessionSchema = mongoose.Schema({
     },
 
     deviceName: {
-        type: Date,
+        type: String,
         default: "Unknown device"
     },
 
@@ -26,7 +26,7 @@ const refreshSessionSchema = mongoose.Schema({
 
     lastUsedAt: {
         type: Date,
-        default: Date.now()
+        default: Date.now
     },
 
     expiresAt: {
@@ -34,7 +34,7 @@ const refreshSessionSchema = mongoose.Schema({
         required: true
     },
 
-    revoltedAt: {
+    revokedAt: {
         type: Date,
         default: null
     }
@@ -44,7 +44,7 @@ const refreshSessionSchema = mongoose.Schema({
 
 refreshSessionSchema.index(
     { expiresAt: 1 },
-    { expiresAfterSeconds: 0 }
+    { expireAfterSeconds: 0 }
 );
 
 export default mongoose.model("RefreshSession", refreshSessionSchema);
