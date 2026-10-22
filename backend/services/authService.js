@@ -8,7 +8,12 @@ import env from "../config/env.js";
 import { generateAccessToken, 
     generateRefreshToken, 
     verifyRefreshToken, 
-    hashRefreshToken } from "./tokenService.js";
+    hashRefreshToken,
+    generateEmailVerificationToken,
+    hashEmailVerificationToken 
+} from "./tokenService.js";
+
+import { sendVerificationEmail } from "./emailService.js";
 
 import AppError from "../utils/AppError.js";
 
@@ -49,52 +54,62 @@ export const registerUser = async (userData) => {
         password
     } = userData;
 
-    if (!email || !userName) {
-        throw new AppError("Missing credentilas", 400);
-    }
-
     const normalizedEmail = email.trim().toLowerCase();
     const normalizedUserName = userName.trim();
 
-    const userNameExists = await User.exists({ userName: normalizedUserName });
+    const userNameExists = await User.exists({
+        userName: normalizedUserName
+    });
+
     if (userNameExists) {
-        throw new AppError("UserName is taken", 409);
+        throw new AppError("Username is taken", 409);
     }
 
-    const emailExists = await User.exists({ email: normalizedEmail });
+    const emailExists = await User.exists({
+        email: normalizedEmail
+    });
+
     if (emailExists) {
-        throw new AppError("Email already exits", 409);
+        throw new AppError("Email already exists", 409);
     }
 
-    if (!password) {
-        throw new AppError("Missing credentials", 400);
-    }
-    const hashPassword = await bcrypt.hash(password,12);
+    const hashedPassword = await bcrypt.hash(password, 12);
+
+    const verificationToken = generateEmailVerificationToken();
+
+    const verificationTokenHash = hashEmailVerificationToken(verificationToken);
+
+    const verificationExpiresAt = new Date(
+        Date.now() + 15 * 60 * 1000
+    );
 
     const user = await User.create({
         firstName,
         lastName,
         userName: normalizedUserName,
         email: normalizedEmail,
-        password: hashPassword
+        password: hashedPassword,
+        emailVerificationTokenHash: verificationTokenHash,
+        emailVerificationExpiresAt: verificationExpiresAt
     });
 
-    if (!user || user.isActive === false) {
-        throw new AppError("User is disabled", 403);
-    }
+    const verificationUrl =
+        `${env.CLIENT_URL}/verify-email?token=${verificationToken}`;
 
-    const tokens = await createSession(user);
+    await sendVerificationEmail(
+        user.email,
+        verificationUrl
+    );
 
     return {
-        ...tokens,
         user
-    }
-}
+    };
+};
 
 export const loginUser = async ({ identifier, password }) => {
 
     if (!identifier || !identifier.trim()) {
-        throw new AppError("Email or username is required", 400);
+        throw new AppError("Invalid credentials", 400);
     }
 
     if (!password) {
@@ -118,6 +133,10 @@ export const loginUser = async ({ identifier, password }) => {
 
     if (!passwordMatch) {
         throw new AppError("Invalid Password or email", 401);
+    }
+
+    if (!user.emailVerified) {
+        throw new AppError("Email verification is required", 403);
     }
 
     const tokens = await createSession(user);
@@ -244,3 +263,58 @@ export const logoutAllSessions = async (userId) => {
         revokedCount: session.modifiedCount
     };
 }
+
+export const verifyEmail = async (token) => {
+    if (!token) {
+        throw new AppError(
+            "Verification token is required",
+            400
+        );
+    }
+
+    const tokenHash = hashEmailVerificationToken(token);
+
+    const user = await User.findOne({
+        emailVerificationTokenHash: tokenHash
+    }).select(
+        "+emailVerificationTokenHash +emailVerificationExpiresAt"
+    );
+
+    if (!user) {
+        throw new AppError(
+            "Invalid verification token",
+            400
+        );
+    }
+
+    if (user.emailVerified) {
+        throw new AppError(
+            "Email is already verified",
+            400
+        );
+    }
+
+    if (!user.emailVerificationExpiresAt) {
+        throw new AppError(
+            "Verification token is invalid",
+            400
+        );
+    }
+
+    if (user.emailVerificationExpiresAt < new Date()) {
+        throw new AppError(
+            "Verification token has expired",
+            400
+        );
+    }
+
+    user.emailVerified = true;
+    user.emailVerificationTokenHash = undefined;
+    user.emailVerificationExpiresAt = undefined;
+
+    await user.save();
+
+    return {
+        message: "Email verified successfully"
+    };
+};

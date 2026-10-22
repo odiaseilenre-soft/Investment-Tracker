@@ -10,6 +10,8 @@ import connectDB from './config/db.js'
 import env from './config/env.js';
 import errorHandler from './middlewares/errorHandler.js';
 
+import authRoutes from './routers/authRoutes.js'
+
 const app = express();
 const port = env.PORT;
 
@@ -39,6 +41,9 @@ app.get('/', (req, res) => {
         message: 'Financial tracker API is running successfully' 
     });
 });
+
+// Routes
+app.use('/api/auth', authRoutes);
 
 app.use(errorHandler);
 

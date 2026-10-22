@@ -17,7 +17,6 @@ const userSchema = new mongoose.Schema({
         type: String,
         required: true,
         unique: true,
-        lowercase: true,
         trim: true
     },
 
@@ -26,6 +25,21 @@ const userSchema = new mongoose.Schema({
         required: true,
         unique: true,
         trim: true
+    },
+
+    emailVerified: {
+        type: Boolean,
+        default: false
+    },
+
+    emailVerificationTokenHash: {
+        type: String,
+        select: false
+    },
+
+    emailVerificationExpiresAt: {
+        type: Date,
+        select: false
     },
 
     password: {
@@ -40,7 +54,7 @@ const userSchema = new mongoose.Schema({
     }
 
 }, {
-    timestamps: true,
+    timestamps: true
 });
 
 userSchema.index({
@@ -58,6 +72,8 @@ userSchema.set("toJSON", {
     virtuals: true,
     transform(doc, ret) {
         delete ret.password;
+        delete ret.emailVerificationTokenHash;
+        delete ret.emailVerificationExpiresAt;
         delete ret.__v;
         return ret;
     }
