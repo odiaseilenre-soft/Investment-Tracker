@@ -10,7 +10,10 @@ import connectDB from './config/db.js'
 import env from './config/env.js';
 import errorHandler from './middlewares/errorHandler.js';
 
-import authRoutes from './routers/authRoutes.js'
+import authRoutes from './routers/authRoutes.js';
+import userRoutes from "./routers/userRoute.js";
+import investRoute from './routers/investmentRoute.js';
+import transactionRoute from './routers/transactionRouter.js';
 
 const app = express();
 const port = env.PORT;
@@ -44,6 +47,9 @@ app.get('/', (req, res) => {
 
 // Routes
 app.use('/api/auth', authRoutes);
+app.use("/api/users", userRoutes);
+app.use('/api/invest', investRoute);
+app.use('/api/transaction', transactionRoute);
 
 app.use(errorHandler);
 

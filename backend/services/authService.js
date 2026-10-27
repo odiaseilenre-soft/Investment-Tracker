@@ -202,7 +202,7 @@ export const refreshUser = async (refreshToken) => {
         lastUsedAt: now
     }
    }, {
-    new: true
+    returnDocument: 'after'
    });
 
    if (!updateSession) {
@@ -230,7 +230,7 @@ export const logoutSession = async (userId, sessionId) => {
       },
     },
     {
-      new: true,
+      returnDocument: 'after',
     }
   );
 

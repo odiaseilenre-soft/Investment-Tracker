@@ -3,7 +3,8 @@ import {
     loginUser,
     refreshUser,
     logoutSession,
-    logoutAllSessions
+    logoutAllSessions,
+    verifyEmail
 } from '../services/authService.js';
 
 import asyncHandler from '../utils/asyncHandler.js';
@@ -85,8 +86,8 @@ export const logout = asyncHandler(async (req, res) => {
     if (refreshToken) {
         const payload = getRefreshPayload(refreshToken);
 
-        if (payload.userId || payload.sessionId) {
-            await logoutSession(payload.userId, payload.logoutSession)
+        if (payload.userId && payload.sessionId) {
+            await logoutSession(payload.userId, payload.sessionId);
         }
     }
 
@@ -104,7 +105,7 @@ export const logoutAll = asyncHandler(async (req, res) => {
     if (refreshToken) {
         const payload = getRefreshPayload(refreshToken);
 
-        if (payload,userId) {
+        if (payload.userId) {
             await logoutAllSessions(payload.userId);
         }    
     }
@@ -118,9 +119,9 @@ export const logoutAll = asyncHandler(async (req, res) => {
 });
 
 export const verifyEmailAddress = asyncHandler(async (req, res) => {
-    const { email, token } = req.query;
+    const { token } = req.body;
 
-    const result = await verifyEmail(email, token);
+    const result = await verifyEmail(token);
 
     res.status(200).json({
         success: true,
