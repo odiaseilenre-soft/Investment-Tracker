@@ -55,3 +55,23 @@ export const loginValidator = [
         .notEmpty()
         .withMessage('Password is required')
 ];
+
+export const changePasswordValidator = [
+    body('currentPassword')
+        .notEmpty()
+        .withMessage('Current password is required'),
+
+    body('newPassword')
+        .notEmpty()
+        .withMessage('New password is required')
+        .isStrongPassword({
+            minLength: 8,
+            minLowercase: 1,
+            minUppercase: 1,
+            minNumbers: 1,
+            minSymbols: 1
+        })
+        .withMessage(
+            'New password must be at least 8 characters and contain at least one uppercase letter, one lowercase letter, one number, and one special character'
+        )
+];

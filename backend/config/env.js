@@ -1,3 +1,4 @@
+import 'dotenv/config'
 import { cleanEnv, str, port, num } from "envalid";
 
 const env = cleanEnv(process.env, {
@@ -15,6 +16,8 @@ const env = cleanEnv(process.env, {
     REFRESH_TOKEN_TTL_DAYS: num({ default: 7 }),
 
     MONGO_URI: str(),
+
+    NGN_MARKET_API_KEY: str(),
 
     NODE_ENV: str({
         default: 'development',

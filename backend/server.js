@@ -14,6 +14,7 @@ import authRoutes from './routers/authRoutes.js';
 import userRoutes from "./routers/userRoute.js";
 import investRoute from './routers/investmentRoute.js';
 import transactionRoute from './routers/transactionRouter.js';
+import portfolioRoute from './routers/portfolioRoute.js';
 
 const app = express();
 const port = env.PORT;
@@ -48,9 +49,11 @@ app.get('/', (req, res) => {
 // Routes
 app.use('/api/auth', authRoutes);
 app.use("/api/users", userRoutes);
-app.use('/api/invest', investRoute);
+app.use('/api/investments', investRoute);
 app.use('/api/transaction', transactionRoute);
+app.use('/api/portfolio', portfolioRoute);
 
+// Global error handling
 app.use(errorHandler);
 
 const startServer = async () => {
@@ -58,7 +61,7 @@ const startServer = async () => {
         await connectDB();
 
         app.listen(port, () => {
-            console.log(`Server runnning on port ${port}`);
+            console.log(`Server running on port ${port}`);
     });
     } catch (error) {
         console.error('Fail to start MongoDB', error.message);

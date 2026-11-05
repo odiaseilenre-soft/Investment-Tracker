@@ -147,6 +147,59 @@ export const loginUser = async ({ identifier, password }) => {
     };
 }
 
+export const changePassword = async ({
+    userId,
+    currentPassword,
+    newPassword
+}) => {
+
+    if (!userId || !currentPassword || !newPassword) {
+        throw new AppError(
+            "Current password and new password are required",
+            400
+        );
+    }
+
+    if (currentPassword === newPassword) {
+        throw new AppError(
+            "New password must be different from current password",
+            400
+        );
+    }
+
+    // Retrieve the user, including the password hash.
+    const user = await User.findById(userId).select("+password");
+
+    if (!user || user.isActive === false) {
+        throw new AppError("User not found", 404);
+    }
+
+    // Verify the current password.
+    const passwordMatch = await bcrypt.compare(
+        currentPassword,
+        user.password
+    );
+
+    if (!passwordMatch) {
+        throw new AppError("Current password is incorrect", 401);
+    }
+
+    // Hash the new password.
+    const hashedPassword = await bcrypt.hash(newPassword, 12);
+
+    // Update the user's password.
+    user.password = hashedPassword;
+
+    await user.save();
+
+    // Revoke all existing refresh sessions.
+    await logoutAllSessions(user._id);
+
+    return {
+        message: "Password changed successfully. Please log in again."
+    };
+};
+
 export const refreshUser = async (refreshToken) => {
    if  (!refreshToken) {
     throw new AppError("missing refreshToken", 401);

@@ -46,4 +46,11 @@ const transactionSchema = new mongoose.Schema({
     timestamps: true
 });
 
+transactionSchema.set('toJSON', {
+    transform(doc, ret) {
+        delete ret.__v;
+        return ret;
+    }
+});
+
 export default mongoose.model("Transaction", transactionSchema);

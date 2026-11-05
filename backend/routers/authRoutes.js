@@ -1,5 +1,4 @@
 import express from 'express';
-
 import { 
     register,
     login,
@@ -9,14 +8,15 @@ import {
     verifyEmailAddress
  } from '../controllers/authController.js';
 import { registerValidator, loginValidator } from '../Validations/validation.js';
+import validateRequest from "../middlewares/validateRequest.js";
 
  const router = express.Router();
 
- router.post('/register', registerValidator, register);
+ router.post('/register', registerValidator, validateRequest, register);
 
  router.post('/verify-email', verifyEmailAddress);
 
- router.post('/login', loginValidator, login);
+ router.post('/login', loginValidator, validateRequest, login);
 
  router.post('/refresh', refresh);
 

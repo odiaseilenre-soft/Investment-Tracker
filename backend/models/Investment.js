@@ -48,11 +48,36 @@ const investmentSchema = new mongoose.Schema({
     },
     investmentType: {
         type: String,
-        enum: ["Stock", "ETF", "Mutual Fund"],
+        enum: ["Stock", "ETF"],
         required: true
-    }
+    },
+    priceUpdatedAt: {
+        type: Date,
+        default: null
+    },
+
+    priceSource: {
+        type: String,
+        default: null
+    },
+
+    priceIsDelayed: {
+        type: Boolean,
+        default: null
+    },
+    realizedProfitLoss: {
+    type: Number,
+    default: 0
+}
 }, {
     timestamps: true
+});
+
+investmentSchema.set("toJSON", {
+    transform(doc, ret) {
+        delete ret.__v;
+        return ret;
+    }
 });
 
 export default mongoose.model("Investment", investmentSchema);

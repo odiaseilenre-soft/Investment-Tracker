@@ -1,6 +1,7 @@
 
 import Investment from "../models/Investment.js";
 import AppError from "../utils/AppError.js";
+import mongoose from "mongoose";
 
 export const createInvestment = async (data) => {
     const {
@@ -9,11 +10,12 @@ export const createInvestment = async (data) => {
         currency,
         market,
         quantity,
-        currentPrice,
         costBasis,
         userId,
         investmentType
     } = data;
+
+    let currentPrice = 0;
 
     // 1. Validate authentication
     if (!userId) {
@@ -38,7 +40,7 @@ export const createInvestment = async (data) => {
     }
 
     // 3. Validate investment type
-    if (!["Stock", "ETF", "Mutual Fund"].includes(investmentType)) {
+    if (!["Stock", "ETF"].includes(investmentType)) {
         throw new AppError("Invalid investment type", 400);
     }
 
@@ -57,22 +59,6 @@ export const createInvestment = async (data) => {
     }
 
     const numericQuantity = Number(quantity);
-
-    // 5. Validate current market price
-    if (
-        currentPrice === undefined ||
-        currentPrice === null ||
-        currentPrice === "" ||
-        !Number.isFinite(Number(currentPrice)) ||
-        Number(currentPrice) < 0
-    ) {
-        throw new AppError(
-            "Current price must be a valid number greater than or equal to zero",
-            400
-        );
-    }
-
-    const numericCurrentPrice = Number(currentPrice);
 
     // 6. Validate cost basis
     if (
@@ -112,11 +98,48 @@ export const createInvestment = async (data) => {
         currency: currency.trim().toUpperCase(),
         market: market.trim(),
         quantity: numericQuantity,
-        currentPrice: numericCurrentPrice,
+        currentPrice,
         costBasis: numericCostBasis,
         user: userId,
         investmentType
     });
+
+    return investment;
+};
+
+export const getInvestments = async (userId) => {
+    if (!userId) {
+        throw new AppError("Authentication is required", 401);
+    }
+
+    const investments = await Investment.find({
+        user: userId
+    }).sort({ createdAt: -1 });
+
+    return investments;
+};
+
+export const getInvestmentById = async (userId, investmentId) => {
+    if (!userId) {
+        throw new AppError("Authentication is required", 401);
+    }
+
+    if (!investmentId) {
+        throw new AppError("Investment ID is required", 400);
+    }
+
+    if (!mongoose.isValidObjectId(investmentId)) {
+        throw new AppError("Invalid investment ID", 400);
+    }
+
+    const investment = await Investment.findOne({
+        _id: investmentId,
+        user: userId
+    });
+
+    if (!investment) {
+        throw new AppError("Investment not found", 404);
+    }
 
     return investment;
 };
