@@ -1,15 +1,19 @@
-function App() {
-  return (
-    <main className="min-h-screen bg-slate-100 p-8">
-      <h1 className="text-3xl font-bold text-blue-700">
-        Investment Tracker
-      </h1>
+import { BrowserRouter } from 'react-router-dom';
+import AppRoute from './routes/AppRoute.jsx';
+import { ToastContainer } from 'react-toastify';
+import "react-toastify/dist/ReactToastify.css";
 
-      <p className="mt-4 text-slate-600">
-        Track investments, dividends, and portfolio performance.
-      </p>
-    </main>
-  );
+function App() {
+    return (
+        <BrowserRouter>
+            <AppRoute />
+
+            <ToastContainer
+                position="top-right"
+                autoClose={3000}
+            />
+        </BrowserRouter>
+    );
 }
 
 export default App;

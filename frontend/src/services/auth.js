@@ -1,0 +1,35 @@
+
+import api from "./api.js";
+
+export const register = async (userData) => {
+    const response = await api.post('/api/auth/register', userData);
+    return response.data;
+};
+
+export const verifyEmail = async (token) => {
+    const response = await api.post('/api/auth/verify-email', {
+        token
+    });
+
+    return response.data;
+};
+
+export const login = async (credential) => {
+    const response = await api.post('/api/auth/login', credential);
+    return response.data;
+};
+
+export const refreshAccessToken = async () => {
+    const response = await api.post('/api/auth/refresh');
+    return response.data;
+};
+
+export const logout = async () => {
+    const response = await api.post('/api/auth/logout');
+    return response.data;
+};
+
+export const logoutAll = async () => {
+    const response = await api.post('/api/auth/logout-all');
+    return response.data;
+};
