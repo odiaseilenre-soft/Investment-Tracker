@@ -67,7 +67,7 @@ const NavBar = () => {
                         </NavLink>
 
                         <p className="text-blue-950 font-semibold">
-                            {user?.name || "User"}
+                            Welcome back! {user?.firstName}
                         </p>
 
                         <button

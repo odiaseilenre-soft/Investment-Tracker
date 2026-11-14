@@ -58,7 +58,7 @@ export const AuthProvider = ({ children }) => {
         };
     }, []);
 
-    const loginUser = (user, token) => {
+    const login = (user, token) => {
         setUser(user);
         setToken(token);
     };
@@ -87,7 +87,7 @@ export const AuthProvider = ({ children }) => {
                 user,
                 token,
                 loading,
-                loginUser,
+                login,
                 logoutUser,
                 logoutAllUserSessions,
                 isAuthenticated: !!token

@@ -14,7 +14,7 @@ export const verifyEmail = async (token) => {
     return response.data;
 };
 
-export const login = async (credential) => {
+export const loginUser = async (credential) => {
     const response = await api.post('/api/auth/login', credential);
     return response.data;
 };

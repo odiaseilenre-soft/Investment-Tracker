@@ -1,5 +1,5 @@
 import 'dotenv/config'
-import { cleanEnv, str, port, num } from "envalid";
+import { cleanEnv, str, port, num, bool } from "envalid";
 
 const env = cleanEnv(process.env, {
     PORT: port({ default: 5000 }),
@@ -18,6 +18,14 @@ const env = cleanEnv(process.env, {
     MONGO_URI: str(),
 
     NGN_MARKET_API_KEY: str(),
+
+      // Email configuration
+        EMAIL_HOST: str(),
+        EMAIL_PORT: port(),
+        EMAIL_SECURE: bool(),
+        EMAIL_USER: str(),
+        EMAIL_PASSWORD: str(),
+        EMAIL_FROM: str(),
 
     NODE_ENV: str({
         default: 'development',
