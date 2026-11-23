@@ -17,3 +17,9 @@ export const getInvestmentById = async (id) => {
     
     return response.data;
 }
+
+
+export const updateInvestmentPrices = async () => {
+    const response = await api.patch("/api/investments/update-prices");
+    return response.data;
+};

@@ -7,7 +7,7 @@ const DashboardLayout = () => {
 
       <AsideBar />
 
-      <main className="ml-64 min-h-screen p-8">
+      <main className="ml-24 md:ml-64 min-h-screen">
         <Outlet />
       </main>
 

@@ -1,4 +1,3 @@
-
 import {
     createContext,
     useEffect,
@@ -20,9 +19,11 @@ export const AuthProvider = ({ children }) => {
     const [token, setToken] = useState(null);
     const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        setAccessToken(token);
-    }, [token]);
+    // Update both React state and Axios.
+    const updateAuthToken = (accessToken) => {
+        setAccessToken(accessToken);
+        setToken(accessToken);
+    };
 
     useEffect(() => {
         let mounted = true;
@@ -34,15 +35,18 @@ export const AuthProvider = ({ children }) => {
                 if (!mounted) return;
 
                 setUser(response.user);
-                setToken(response.accessToken);
+                updateAuthToken(response.accessToken);
 
             } catch (error) {
-                console.error(error.message);
+                console.error(
+                    "Session restoration failed:",
+                    error.response?.data?.message || error.message
+                );
 
                 if (!mounted) return;
 
                 setUser(null);
-                setToken(null);
+                updateAuthToken(null);
 
             } finally {
                 if (mounted) {
@@ -58,9 +62,9 @@ export const AuthProvider = ({ children }) => {
         };
     }, []);
 
-    const login = (user, token) => {
+    const login = (user, accessToken) => {
         setUser(user);
-        setToken(token);
+        updateAuthToken(accessToken);
     };
 
     const logoutUser = async () => {
@@ -68,7 +72,7 @@ export const AuthProvider = ({ children }) => {
             await logout();
         } finally {
             setUser(null);
-            setToken(null);
+            updateAuthToken(null);
         }
     };
 
@@ -77,7 +81,7 @@ export const AuthProvider = ({ children }) => {
             await logoutAll();
         } finally {
             setUser(null);
-            setToken(null);
+            updateAuthToken(null);
         }
     };
 
@@ -93,8 +97,15 @@ export const AuthProvider = ({ children }) => {
                 isAuthenticated: !!token
             }}
         >
-            {children}
+            {loading ? (
+                <div className="min-h-screen flex items-center justify-center">
+                    Restoring session...
+                </div>
+            ) : (
+                children
+            )}
         </AuthContext.Provider>
     );
 };
+
 export default AuthContext;

@@ -67,6 +67,7 @@ export const refresh = asyncHandler(async (req, res) => {
     }
 
     const { 
+        user,
         accessToken, 
         refreshToken: newRefreshToken 
     } = await refreshUser(refreshToken);
@@ -76,7 +77,8 @@ export const refresh = asyncHandler(async (req, res) => {
     res.status(200).json({
         success: true,
         message: 'Token refreshed successfully',
-        accessToken
+        accessToken,
+        user
     });
 });
 

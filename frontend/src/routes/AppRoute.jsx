@@ -1,3 +1,4 @@
+
 import { Routes, Route } from "react-router-dom";
 
 import DashboardLayout from "../layouts/DashboardLayout.jsx";
@@ -6,14 +7,16 @@ import Investment from "../pages/protected/Investment.jsx";
 import Transaction from "../pages/protected/Transaction.jsx";
 import PriceUpdate from "../pages/protected/PriceUpdate.jsx";
 import Settings from "../pages/protected/Settings.jsx";
+import Portfolio from "../pages/protected/Portfolio.jsx";
 
 import Home from "../pages/public/Home.jsx";
 import Contact from "../pages/public/Contact.jsx";
 import About from "../pages/public/About.jsx";
-import Portfolio from "../pages/protected/Portfolio.jsx";
 
 import Login from "../pages/auth/Login.jsx";
 import Register from "../pages/auth/Register.jsx";
+
+import ProtectedRoute from "../components/ProtectedRoute.jsx";
 
 const AppRoute = () => {
     return (
@@ -28,14 +31,16 @@ const AppRoute = () => {
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
 
-            {/* Dashboard Layout */}
-            <Route path="/dashboard" element={<DashboardLayout />}>
-                <Route index element={<Dashboard />} />
-                <Route path="/dashboard/investments" element={<Investment />} />
-                <Route path="/dashboard/transaction" element={<Transaction />} />
-                <Route path="/dashboard/portfolio" element={<Portfolio />} />
-                <Route path="/dashboard/price-update" element={<PriceUpdate />} />
-                <Route path="/dashboard/setting" element={<Settings />} />
+            {/* Protected Dashboard Routes */}
+            <Route element={<ProtectedRoute />}>
+                <Route path="/dashboard" element={<DashboardLayout />}>
+                    <Route index element={<Dashboard />} />
+                    <Route path="investments" element={<Investment />} />
+                    <Route path="transaction" element={<Transaction />} />
+                    <Route path="portfolio" element={<Portfolio />} />
+                    <Route path="price-update" element={<PriceUpdate />} />
+                    <Route path="setting" element={<Settings />} />
+                </Route>
             </Route>
 
         </Routes>

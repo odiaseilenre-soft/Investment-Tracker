@@ -1,5 +1,6 @@
-
 import api from "./api.js";
+
+let refreshPromise = null;
 
 export const register = async (userData) => {
     const response = await api.post('/api/auth/register', userData);
@@ -20,8 +21,15 @@ export const loginUser = async (credential) => {
 };
 
 export const refreshAccessToken = async () => {
-    const response = await api.post('/api/auth/refresh');
-    return response.data;
+    if (!refreshPromise) {
+        refreshPromise = api.post('/api/auth/refresh')
+            .then(response => response.data)
+            .finally(() => {
+                refreshPromise = null;
+            });
+    }
+
+    return refreshPromise;
 };
 
 export const logout = async () => {

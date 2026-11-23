@@ -262,8 +262,10 @@ export const refreshUser = async (refreshToken) => {
     throw new AppError("RefreshToken has been used already", 409)
    }
 
-   return { accessToken, 
-            refreshToken: newRefreshToken };
+   return { 
+    user,
+    accessToken, 
+    refreshToken: newRefreshToken };
 }
 
 export const logoutSession = async (userId, sessionId) => {
