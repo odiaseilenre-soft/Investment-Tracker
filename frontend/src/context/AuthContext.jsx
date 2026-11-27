@@ -67,6 +67,13 @@ export const AuthProvider = ({ children }) => {
         updateAuthToken(accessToken);
     };
 
+    const updateUser = (updatedUser) => {
+    setUser((currentUser) => ({
+        ...currentUser,
+        ...updatedUser
+    }));
+};
+
     const logoutUser = async () => {
         try {
             await logout();
@@ -92,6 +99,7 @@ export const AuthProvider = ({ children }) => {
                 token,
                 loading,
                 login,
+                updateUser,
                 logoutUser,
                 logoutAllUserSessions,
                 isAuthenticated: !!token

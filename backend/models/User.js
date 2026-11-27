@@ -48,6 +48,18 @@ const userSchema = new mongoose.Schema({
         select: false
     },
 
+    currency: {
+        type: String,
+        enum: ["NGN", "USD"],
+        default: "NGN"  
+    },
+
+    market: {
+        type: String,
+        enum: ["NGX", "US"],
+        default: "NGX"
+    },
+
     isActive: {
         type: Boolean,
         default: true

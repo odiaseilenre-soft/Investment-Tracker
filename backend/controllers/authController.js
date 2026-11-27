@@ -9,6 +9,7 @@ import {
 
 import asyncHandler from '../utils/asyncHandler.js';
 import AppError from '../utils/AppError.js';
+import { formatUser } from '../utils/formatUser.js';
 
 import { refreshTokenOption } from '../utils/cookieOptions.js';
 import { verifyRefreshToken } from '../services/tokenService.js';
@@ -42,20 +43,16 @@ export const register = asyncHandler(async (req, res) => {
 });
 
 export const login = asyncHandler(async (req, res) => {
-    const { accessToken, refreshToken, user } = await loginUser(req.body);
+    const { accessToken, refreshToken, user } =
+        await loginUser(req.body);
 
-    res.cookie('jwt', refreshToken, refreshTokenOption);
+    res.cookie("jwt", refreshToken, refreshTokenOption);
 
     res.status(200).json({
         success: true,
-        message: 'Logged in successfully',
+        message: "Logged in successfully",
         accessToken,
-        user: {
-            firstName: user.firstName,
-            lastName: user.lastName,
-            username: user.userName,
-            email: user.email
-        }
+        user: formatUser(user)
     });
 });
 
@@ -78,7 +75,7 @@ export const refresh = asyncHandler(async (req, res) => {
         success: true,
         message: 'Token refreshed successfully',
         accessToken,
-        user
+        user: formatUser(user)
     });
 });
 
