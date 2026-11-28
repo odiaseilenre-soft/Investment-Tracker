@@ -22,7 +22,7 @@ const Login = () => {
     });
 
     // Retrieve the page the user originally attempted to visit
-    const from = location.state?.from?.pathname || "/dashboard";
+    const from = location.state?.from?.pathname || "/";
 
     const handleChange = (e) => {
         setFormData((prev) => ({
