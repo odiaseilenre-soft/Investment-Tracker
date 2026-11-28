@@ -1,9 +1,9 @@
 import mongoose from "mongoose";
 import env from './env.js';
 
-import dns from "node:dns";
+//import dns from "node:dns";
 
-dns.setServers(["8.8.8.8", "8.8.4.4"]);
+//dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 const connectDB = async () => {
     try {
